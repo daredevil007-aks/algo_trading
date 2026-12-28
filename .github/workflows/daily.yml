@@ -1,0 +1,40 @@
+name: daily
+on:
+  workflow_dispatch:
+  schedule:                      # UTC
+    - cron: "37 16 * * 1-5"      # 22:07 IST backup scan
+    - cron: "37 0 * * 2-6"       # 06:07 IST second backup
+    - cron: "7 3 * * 1-5"        # 08:37 IST missed-run check
+    - cron: "30 4 * * 6"         # Saturday report
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+      ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
+      ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+      ANGEL_TOTP_SEED: ${{ secrets.ANGEL_TOTP_SEED }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: gemini-3.5-flash-lite
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+      FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      LIVE_TRADING: "no"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: |
+          case "${{ github.event.schedule }}" in
+            "7 3 * * 1-5") python run.py check ;;
+            "30 4 * * 6")  python run.py report ;;
+            *)             python run.py scan ;;
+          esac
