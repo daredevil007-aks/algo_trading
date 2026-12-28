@@ -1,0 +1,14 @@
+smartapi-python
+logzero
+websocket-client
+pyotp
+pandas
+numpy
+pyarrow
+pydantic
+python-dotenv
+firebase-admin
+google-genai
+langgraph
+qdrant-client[fastembed]
+pypdf
